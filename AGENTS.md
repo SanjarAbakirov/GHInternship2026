@@ -434,6 +434,16 @@
          - Проверка извлечения последнего сообщения для превью.
        - Все **237 тестов бэкенда** (`./mvnw test`) успешно пройдены (100% SUCCESS).
 
+     - [x] **14. Phase 3 — Step 3.1: Update Chat Request DTO:**
+       - Обновлен Java-рекорд [`ChatRequestDto`](src/main/java/com/ghInternship/GHInternship2026/dto/ChatRequestDto.java):
+         - Сохранено существующее поле текста сообщения `message` с Bean Validation (`@NotNull`, `@NotBlank`, `@Size(min = 1, max = 2000)`).
+         - Добавлено опциональное поле `Long conversationId` с поддержкой JSON-алиасов `@JsonAlias({"chatSessionId", "sessionId"})` и методов-алиасов `chatSessionId()` / `sessionId()` для 100% обратной совместимости.
+         - Добавлено опциональное поле `String modelName` с поддержкой JSON-алиасов `@JsonAlias({"model", "model_name"})` и алиаса `model()`.
+         - Добавлены перегруженные конструкторы: `(message)`, `(message, conversationId)`, `(message, conversationId, modelName)`.
+       - В [`ChatServiceImpl`](src/main/java/com/ghInternship/GHInternship2026/service/ChatServiceImpl.java) добавлена поддержка передачи `modelName` при создании новой сессии и обращении к AI-провайдеру.
+       - Расширен тестовый класс [`ChatRequestDtoTest`](src/test/java/com/ghInternship/GHInternship2026/dto/ChatRequestDtoTest.java): добавлены тесты валидации, проверки конструкторов и геттеров, а также Jackson JSON-десериализации для `conversationId` и `modelName`.
+       - Все **239 тестов бэкенда** (`./mvnw test`) успешно пройдены (100% SUCCESS).
+
 ## Текущее состояние и возможности
 - Полностью завершены и проверены все требования Недели №7 (Deliverable for Week 7).
 - Реализован всесторонний многоуровневый стек автоматизированного тестирования персистентности (Repository Slice Tests на `@DataJpaTest`, Service Unit Tests с моками Mockito и ArgumentCaptor, Controller Integration Tests с реальной цепочкой Spring Security, JWT и H2/PostgreSQL).

@@ -104,7 +104,7 @@ public class ChatServiceImpl implements ChatService {
         User user = resolveUser(username);
 
         // 2. Получение или создание сессии диалога
-        ChatSession session = resolveOrCreateSession(requestDto.chatSessionId(), user, userMessage);
+        ChatSession session = resolveOrCreateSession(requestDto.conversationId(), user, userMessage, requestDto.modelName());
 
         // 3. Сохранение сообщения пользователя, связанного с текущей сессией
         if (session != null && chatMessageRepository != null) {
@@ -115,7 +115,10 @@ public class ChatServiceImpl implements ChatService {
         }
 
         // 4. Вызов внешнего AI API
-        String aiResponseText = callAiProvider(userMessage);
+        String targetModel = (requestDto.modelName() != null && !requestDto.modelName().isBlank())
+                ? requestDto.modelName().trim()
+                : (session != null && session.getModelName() != null ? session.getModelName() : "gpt-3.5-turbo");
+        String aiResponseText = callAiProvider(userMessage, targetModel);
 
         // 5. Сохранение ответа AI, связанного с этой же сессией
         if (session != null && chatMessageRepository != null) {
@@ -217,6 +220,10 @@ public class ChatServiceImpl implements ChatService {
     }
 
     private ChatSession resolveOrCreateSession(Long requestedSessionId, User user, String firstMessage) {
+        return resolveOrCreateSession(requestedSessionId, user, firstMessage, null);
+    }
+
+    private ChatSession resolveOrCreateSession(Long requestedSessionId, User user, String firstMessage, String modelName) {
         if (chatSessionRepository == null) {
             return null;
         }
@@ -235,10 +242,11 @@ public class ChatServiceImpl implements ChatService {
         // Создание новой сессии диалога для пользователя
         if (user != null) {
             String title = ChatSession.generateTitleFromMessage(firstMessage);
-            ChatSession newSession = new ChatSession(user, title);
+            String effectiveModel = (modelName != null && !modelName.isBlank()) ? modelName.trim() : ChatSession.DEFAULT_MODEL;
+            ChatSession newSession = new ChatSession(user, title, effectiveModel);
             ChatSession savedSession = chatSessionRepository.save(newSession);
-            log.info("Создана новая сессия диалога [id={}, title='{}'] для пользователя: {}",
-                    savedSession.getId(), savedSession.getTitle(), user.getUsername());
+            log.info("Создана новая сессия диалога [id={}, title='{}', model='{}'] для пользователя: {}",
+                    savedSession.getId(), savedSession.getTitle(), savedSession.getModelName(), user.getUsername());
             return savedSession;
         }
 
@@ -246,14 +254,20 @@ public class ChatServiceImpl implements ChatService {
     }
 
     private String callAiProvider(String userMessage) {
+        return callAiProvider(userMessage, "gpt-3.5-turbo");
+    }
+
+    private String callAiProvider(String userMessage, String modelName) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         if (!apiKey.isBlank()) {
             headers.setBearerAuth(apiKey);
         }
 
+        String targetModel = (modelName != null && !modelName.isBlank()) ? modelName.trim() : "gpt-3.5-turbo";
+
         Map<String, Object> requestPayload = Map.of(
-                "model", "gpt-3.5-turbo",
+                "model", targetModel,
                 "messages", List.of(
                         Map.of("role", "user", "content", userMessage)
                 )
