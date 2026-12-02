@@ -155,6 +155,9 @@ class ChatServiceImplTest {
         ChatResponseDto response = chatService.processMessage(request, "alice");
 
         assertThat(response.chatSessionId()).isEqualTo(101L);
+        assertThat(response.conversationId()).isEqualTo(101L);
+        assertThat(response.conversationTitle()).isEqualTo("Как работает Spring?");
+        assertThat(response.newConversation()).isTrue();
         assertThat(response.response()).isEqualTo("Spring управляет бинами через IoC контейнер.");
 
         // Проверяем создание сессии и последующее сохранение с ответом AI
@@ -197,6 +200,9 @@ class ChatServiceImplTest {
         ChatResponseDto response = chatService.processMessage(request, "bob");
 
         assertThat(response.chatSessionId()).isEqualTo(202L);
+        assertThat(response.conversationId()).isEqualTo(202L);
+        assertThat(response.conversationTitle()).isEqualTo("Существующая беседа");
+        assertThat(response.newConversation()).isFalse();
         assertThat(response.response()).isEqualTo("PostgreSQL поддерживает транзакции ACID.");
 
         // Сохранение сессии не должно создавать новую, а обновлять существующую

@@ -172,6 +172,9 @@ class ChatControllerIntegrationTest {
                         .content(chatRequestJson1))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.chatSessionId", notNullValue()))
+                .andExpect(jsonPath("$.conversationId", notNullValue()))
+                .andExpect(jsonPath("$.conversationTitle").value("Hello via real JWT!"))
+                .andExpect(jsonPath("$.newConversation").value(true))
                 .andExpect(jsonPath("$.response").value("Authenticated via real JWT filter!"))
                 .andExpect(jsonPath("$.timestamp", notNullValue()))
                 .andReturn();
@@ -219,6 +222,9 @@ class ChatControllerIntegrationTest {
                         .content(chatRequestJson2))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.chatSessionId").value(sessionId))
+                .andExpect(jsonPath("$.conversationId").value(sessionId))
+                .andExpect(jsonPath("$.conversationTitle").value("Hello via real JWT!"))
+                .andExpect(jsonPath("$.newConversation").value(false))
                 .andExpect(jsonPath("$.response").value("Second response in same session!"));
 
         // Проверяем, что в сессии теперь 4 сообщения

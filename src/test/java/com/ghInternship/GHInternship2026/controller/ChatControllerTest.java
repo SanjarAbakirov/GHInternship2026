@@ -85,7 +85,7 @@ class ChatControllerTest {
     @WithMockUser(username = "authorizedUser")
     @DisplayName("POST /api/chat with authorized user should return 200 OK and ChatResponseDto")
     void shouldReturn200_WhenAuthorizedAndValidMessage() throws Exception {
-        ChatResponseDto expectedResponse = new ChatResponseDto(77L, "Mock AI response text", LocalDateTime.now());
+        ChatResponseDto expectedResponse = new ChatResponseDto(77L, "Spring Security", false, "Mock AI response text", LocalDateTime.now());
         when(chatService.processMessage(any(ChatRequestDto.class), any())).thenReturn(expectedResponse);
 
         String json = """
@@ -100,6 +100,9 @@ class ChatControllerTest {
                         .content(json))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.chatSessionId").value(77))
+                .andExpect(jsonPath("$.conversationId").value(77))
+                .andExpect(jsonPath("$.conversationTitle").value("Spring Security"))
+                .andExpect(jsonPath("$.newConversation").value(false))
                 .andExpect(jsonPath("$.response").value("Mock AI response text"))
                 .andExpect(jsonPath("$.timestamp", notNullValue()));
 

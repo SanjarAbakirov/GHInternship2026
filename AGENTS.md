@@ -444,6 +444,16 @@
        - Расширен тестовый класс [`ChatRequestDtoTest`](src/test/java/com/ghInternship/GHInternship2026/dto/ChatRequestDtoTest.java): добавлены тесты валидации, проверки конструкторов и геттеров, а также Jackson JSON-десериализации для `conversationId` и `modelName`.
        - Все **239 тестов бэкенда** (`./mvnw test`) успешно пройдены (100% SUCCESS).
 
+     - [x] **15. Phase 3 — Step 3.2: Update Chat Response DTO:**
+       - Обновлен Java-рекорд [`ChatResponseDto`](src/main/java/com/ghInternship/GHInternship2026/dto/ChatResponseDto.java):
+         - Добавлено поле `Long conversationId` с `@JsonAlias({"chatSessionId", "sessionId"})` и обратной совместимостью с `chatSessionId` в JSON (`@JsonProperty(value = "chatSessionId", access = JsonProperty.Access.READ_ONLY)`) и Java (`chatSessionId()`, `sessionId()`).
+         - Добавлено поле заголовка беседы `String conversationTitle` (алиас `title()`).
+         - Добавлен опциональный флаг новой беседы `Boolean newConversation` (`true` при первом сообщении в новом диалоге, `false` при продолжении существующей беседы).
+         - Сохранены поля `response` и `timestamp`, а также все конструкторы обратной совместимости.
+       - В [`ChatServiceImpl`](src/main/java/com/ghInternship/GHInternship2026/service/ChatServiceImpl.java) обновлена сборка ответа: сервис определяет `isNewConversation` и заполняет `conversationId`, `conversationTitle`, `newConversation`, `response` и `timestamp`.
+       - Расширены тесты: [`ChatResponseDtoTest`](src/test/java/com/ghInternship/GHInternship2026/dto/ChatResponseDtoTest.java) (проверка метаданных беседы и JSON-сериализации/десериализации Jackson 3), [`ChatServiceImplTest`](src/test/java/com/ghInternship/GHInternship2026/service/ChatServiceImplTest.java), [`ChatControllerTest`](src/test/java/com/ghInternship/GHInternship2026/controller/ChatControllerTest.java) и [`ChatControllerIntegrationTest`](src/test/java/com/ghInternship/GHInternship2026/controller/ChatControllerIntegrationTest.java).
+       - Все **241 тест бэкенда** (`./mvnw test`) успешно пройдены (100% SUCCESS).
+
 ## Текущее состояние и возможности
 - Полностью завершены и проверены все требования Недели №7 (Deliverable for Week 7).
 - Реализован всесторонний многоуровневый стек автоматизированного тестирования персистентности (Repository Slice Tests на `@DataJpaTest`, Service Unit Tests с моками Mockito и ArgumentCaptor, Controller Integration Tests с реальной цепочкой Spring Security, JWT и H2/PostgreSQL).

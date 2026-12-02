@@ -104,6 +104,7 @@ public class ChatServiceImpl implements ChatService {
         User user = resolveUser(username);
 
         // 2. Получение или создание сессии диалога
+        boolean isNewConversation = (requestDto.conversationId() == null) && (user != null) && (chatSessionRepository != null);
         ChatSession session = resolveOrCreateSession(requestDto.conversationId(), user, userMessage, requestDto.modelName());
 
         // 3. Сохранение сообщения пользователя, связанного с текущей сессией
@@ -132,7 +133,8 @@ public class ChatServiceImpl implements ChatService {
         }
 
         Long responseSessionId = (session != null) ? session.getId() : requestDto.chatSessionId();
-        return new ChatResponseDto(responseSessionId, aiResponseText, LocalDateTime.now());
+        String responseTitle = (session != null) ? session.getTitle() : null;
+        return new ChatResponseDto(responseSessionId, responseTitle, isNewConversation, aiResponseText, LocalDateTime.now());
     }
 
     @Override
