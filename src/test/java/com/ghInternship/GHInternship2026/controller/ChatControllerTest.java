@@ -235,6 +235,7 @@ class ChatControllerTest {
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].title").value("Диалог 1"))
+                .andExpect(jsonPath("$[0].modelName").value("gpt-3.5-turbo"))
                 .andExpect(jsonPath("$[0].messageCount").value(2))
                 .andExpect(jsonPath("$[0].lastMessagePreview").value("Превью 1"))
                 .andExpect(jsonPath("$[1].id").value(2))

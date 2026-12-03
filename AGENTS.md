@@ -454,6 +454,15 @@
        - Расширены тесты: [`ChatResponseDtoTest`](src/test/java/com/ghInternship/GHInternship2026/dto/ChatResponseDtoTest.java) (проверка метаданных беседы и JSON-сериализации/десериализации Jackson 3), [`ChatServiceImplTest`](src/test/java/com/ghInternship/GHInternship2026/service/ChatServiceImplTest.java), [`ChatControllerTest`](src/test/java/com/ghInternship/GHInternship2026/controller/ChatControllerTest.java) и [`ChatControllerIntegrationTest`](src/test/java/com/ghInternship/GHInternship2026/controller/ChatControllerIntegrationTest.java).
        - Все **241 тест бэкенда** (`./mvnw test`) успешно пройдены (100% SUCCESS).
 
+     - [x] **16. Phase 3 — Step 3.3: Create Conversation List DTO:**
+       - Создан специализированный DTO-рекорд [`ConversationListDto`](src/main/java/com/ghInternship/GHInternship2026/dto/ConversationListDto.java) для метаданных списка диалогов:
+         - Поля метаданных: `id`, `title`, `modelName`, `createdAt`, `updatedAt`.
+         - Опциональные поля статистики: `messageCount` (`Long`) и `lastMessagePreview` (`String`).
+         - Фабричные методы `fromEntity(ChatSession)` и `fromEntity(ChatSession, Long, String)`, а также конвертеры `fromSessionDto` / `toSessionDto`.
+       - Расширен DTO [`ChatSessionResponseDto`](src/main/java/com/ghInternship/GHInternship2026/dto/ChatSessionResponseDto.java) полем `modelName` с сохранением конструкторов обратной совместимости и маппинга `session.getModelName()` в `fromEntity`.
+       - Разработан тестовый класс [`ConversationListDtoTest`](src/test/java/com/ghInternship/GHInternship2026/dto/ConversationListDtoTest.java) (4 теста: метаданные, опциональные поля, маппинг из сущности, конвертация и JSON-сериализация) и расширены тесты [`ChatSessionResponseDtoTest`](src/test/java/com/ghInternship/GHInternship2026/dto/ChatSessionResponseDtoTest.java) и [`ChatControllerTest`](src/test/java/com/ghInternship/GHInternship2026/controller/ChatControllerTest.java).
+       - Все **245 тестов бэкенда** (`./mvnw test`) успешно пройдены (100% SUCCESS).
+
 ## Текущее состояние и возможности
 - Полностью завершены и проверены все требования Недели №7 (Deliverable for Week 7).
 - Реализован всесторонний многоуровневый стек автоматизированного тестирования персистентности (Repository Slice Tests на `@DataJpaTest`, Service Unit Tests с моками Mockito и ArgumentCaptor, Controller Integration Tests с реальной цепочкой Spring Security, JWT и H2/PostgreSQL).

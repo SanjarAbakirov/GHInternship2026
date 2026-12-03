@@ -7,8 +7,12 @@ import java.time.LocalDateTime;
 /**
  * DTO представления сессии чата пользователя для списков и истории диалогов.
  *
- * @param id уникальный идентификатор сессии
+ * <p>Содержит метаданные беседы (ID, заголовок, имя модели, временные метки),
+ * а также опциональную статистику сообщений для отображения в UI-списке диалогов.
+ *
+ * @param id уникальный идентификатор сессии (conversation ID)
  * @param title заголовок (тема) диалога
+ * @param modelName имя языковой модели AI (например, "gpt-3.5-turbo", "gpt-4o")
  * @param createdAt дата и время создания сессии
  * @param updatedAt дата и время последнего обновления сессии
  * @param messageCount количество сохраненных сообщений в сессии
@@ -17,6 +21,7 @@ import java.time.LocalDateTime;
 public record ChatSessionResponseDto(
         Long id,
         String title,
+        String modelName,
         LocalDateTime createdAt,
         LocalDateTime updatedAt,
         long messageCount,
@@ -24,10 +29,31 @@ public record ChatSessionResponseDto(
 ) {
 
     /**
-     * Конструктор с базовыми полями для удобства и обратной совместимости.
+     * Конструктор с базовыми полями для обратной совместимости (4 аргумента).
      */
     public ChatSessionResponseDto(Long id, String title, LocalDateTime createdAt, LocalDateTime updatedAt) {
-        this(id, title, createdAt, updatedAt, 0L, null);
+        this(id, title, ChatSession.DEFAULT_MODEL, createdAt, updatedAt, 0L, null);
+    }
+
+    /**
+     * Конструктор с метаданными беседы и именем модели без статистики сообщений (5 аргументов).
+     */
+    public ChatSessionResponseDto(Long id, String title, String modelName, LocalDateTime createdAt, LocalDateTime updatedAt) {
+        this(id, title, modelName, createdAt, updatedAt, 0L, null);
+    }
+
+    /**
+     * Конструктор для обратной совместимости со статистикой сообщений (6 аргументов).
+     */
+    public ChatSessionResponseDto(
+            Long id,
+            String title,
+            LocalDateTime createdAt,
+            LocalDateTime updatedAt,
+            long messageCount,
+            String lastMessagePreview
+    ) {
+        this(id, title, ChatSession.DEFAULT_MODEL, createdAt, updatedAt, messageCount, lastMessagePreview);
     }
 
     /**
@@ -50,6 +76,7 @@ public record ChatSessionResponseDto(
         return new ChatSessionResponseDto(
                 session.getId(),
                 session.getTitle(),
+                session.getModelName(),
                 session.getCreatedAt(),
                 session.getUpdatedAt(),
                 0L,
@@ -72,6 +99,7 @@ public record ChatSessionResponseDto(
         return new ChatSessionResponseDto(
                 session.getId(),
                 session.getTitle(),
+                session.getModelName(),
                 session.getCreatedAt(),
                 session.getUpdatedAt(),
                 messageCount,
@@ -79,4 +107,3 @@ public record ChatSessionResponseDto(
         );
     }
 }
-
